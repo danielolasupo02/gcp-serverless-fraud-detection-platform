@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TransactionEvent",
+  "description": "Full contract for one transaction event. The Phase 02 function checks every message against it.",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "description": "Account that made the transaction. Velocity is counted per account.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "amount": {
+      "description": "Transaction value in USD. Above 10000 is an anomaly.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "timestamp": {
+      "description": "When the transaction happened, RFC 3339 with a time zone.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "location": {
+      "description": "Where the transaction was made.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "required": ["account_id", "amount", "timestamp", "location"],
+  "additionalProperties": false
+}

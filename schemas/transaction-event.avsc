@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "TransactionEvent",
+  "doc": "Shape enforced by Pub/Sub at publish time. Value rules live in transaction-event.schema.json.",
+  "fields": [
+    { "name": "account_id", "type": "string", "doc": "Account that made the transaction" },
+    { "name": "amount", "type": "double", "doc": "Transaction value in USD" },
+    { "name": "timestamp", "type": "string", "doc": "RFC 3339 time with a time zone" },
+    { "name": "location", "type": "string", "doc": "Where the transaction was made" }
+  ]
+}

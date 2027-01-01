@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars (gitignored) and fill in. setup_env.sh does this for you.
+project_id = "your-project-id"
