@@ -15,6 +15,7 @@ from cloudevents.http import CloudEvent
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "function"))
 os.environ.setdefault("EXPECTED_AUDIENCE", "http://localhost")
 os.environ.setdefault("ALLOWED_CALLER", "nobody@example.com")
+os.environ.setdefault("AUDIT_BUCKET", "test-bucket")
 
 import main  # noqa: E402
 from detector import VelocityTracker  # noqa: E402
@@ -41,6 +42,9 @@ class LogCase(unittest.TestCase):
         main.logger = get_logger(stream=self.out)
         self.addCleanup(get_logger)
         main.tracker = VelocityTracker()
+        patcher = mock.patch.object(main.archive, "save", return_value="anomalies/test.json")
+        self.save = patcher.start()
+        self.addCleanup(patcher.stop)
 
     def entry(self):
         lines = self.out.getvalue().splitlines()

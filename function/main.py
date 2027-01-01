@@ -6,12 +6,14 @@ import logging
 import flask
 import functions_framework
 
+from archive import AnomalyArchive
 from auth import AuthError, TokenVerifier
 from detector import InvalidEvent, VelocityTracker, evaluate, parse
 from structured_log import get_logger
 
 logger = get_logger()
 verifier = TokenVerifier.from_env()
+archive = AnomalyArchive.from_env()
 tracker = VelocityTracker()  # lives as long as the function instance
 
 
@@ -51,6 +53,12 @@ def handle(cloud_event):
         return
 
     rules = evaluate(transaction, message_id, tracker)
+    archive_path, archive_error = "NONE", None
+    if rules:
+        try:
+            archive_path = archive.save(transaction, rules, message_id)
+        except Exception as error:
+            archive_error = error  # the alert must not depend on storage, so log first
     log(logging.WARNING if rules else logging.INFO,
         "Anomaly detected" if rules else "Transaction processed",
         message_id=message_id,
@@ -60,7 +68,10 @@ def handle(cloud_event):
         location=transaction.location,
         occurred_at=transaction.occurred_at.isoformat(),
         is_anomaly=bool(rules),
-        detected_rule="+".join(rules) or "NONE")
+        detected_rule="+".join(rules) or "NONE",
+        archive_path=archive_path)
+    if archive_error:
+        raise archive_error  # Pub/Sub delivers the message again until it is archived
 
 
 def log(level, message, **fields):
